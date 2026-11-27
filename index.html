@@ -28,13 +28,13 @@
             resDiv.innerText = '查询中，请稍候...';
             
             try {
-                // 这里调用了免费公开的网易云 API 代理
-                const resp = await fetch(`https://netease-cloud-music-api-five-roan-88.vercel.app/login/cellphone?phone=${phone}&password=fake`);
+                // 换了另一个更稳的公共接口
+                const resp = await fetch(`https://netease-cloud-music-api-eight-kappa.vercel.app/login/cellphone?phone=${phone}&password=fake`);
                 const data = await resp.json();
                 
                 if (data.code === 200 || data.account) {
                     const uid = data.account.id;
-                    const detailResp = await fetch(`https://netease-cloud-music-api-five-roan-88.vercel.app/user/detail?uid=${uid}`);
+                    const detailResp = await fetch(`https://netease-cloud-music-api-eight-kappa.vercel.app/user/detail?uid=${uid}`);
                     const detail = await detailResp.json();
                     
                     let text = `✅ 查询成功\n`;
@@ -50,7 +50,7 @@
                     resDiv.innerText = '❌ 该手机号未绑定账号或查询失败';
                 }
             } catch (e) {
-                resDiv.innerText = '❌ 网络请求失败，请稍后再试';
+                resDiv.innerText = '❌ 网络请求失败：' + e.message + '\n(多半是接口被墙了，请尝试开启/关闭梯子)';
             }
         }
     </script>
