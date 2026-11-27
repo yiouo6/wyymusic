@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网易云账号查询</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; padding: 20px; background: #f5f5f5; }
+        .box { max-width: 500px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        input { width: 100%; padding: 12px; margin: 10px 0; box-sizing: border-box; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; }
+        button { width: 100%; padding: 12px; background: #e60026; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
+        #result { margin-top: 20px; white-space: pre-wrap; font-size: 14px; line-height: 1.6; color: #333; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2 style="text-align: center;">网易云账号查询</h2>
+        <input type="text" id="phone" placeholder="输入手机号(支持 86-xxxxxxxx)" />
+        <button onclick="query()">开始查询</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function query() {
+            const phone = document.getElementById('phone').value.trim();
+            if (!phone) return alert('请输入手机号');
+            const resDiv = document.getElementById('result');
+            resDiv.innerText = '查询中，请稍候...';
+            
+            try {
+                // 这里调用了免费公开的网易云 API 代理
+                const resp = await fetch(`https://netease-cloud-music-api-five-roan-88.vercel.app/login/cellphone?phone=${phone}&password=fake`);
+                const data = await resp.json();
+                
+                if (data.code === 200 || data.account) {
+                    const uid = data.account.id;
+                    const detailResp = await fetch(`https://netease-cloud-music-api-five-roan-88.vercel.app/user/detail?uid=${uid}`);
+                    const detail = await detailResp.json();
+                    
+                    let text = `✅ 查询成功\n`;
+                    text += `手机号：${phone}\n`;
+                    text += `昵称：${detail.profile.nickname}\n`;
+                    text += `UID：${uid}\n`;
+                    text += `签名：${detail.profile.signature || '(无)'}\n`;
+                    text += `等级：Lv.${detail.level}\n`;
+                    text += `听歌：${detail.listenSongs} 首\n`;
+                    text += `主页：https://music.163.com/#/user/home?id=${uid}`;
+                    resDiv.innerText = text;
+                } else {
+                    resDiv.innerText = '❌ 该手机号未绑定账号或查询失败';
+                }
+            } catch (e) {
+                resDiv.innerText = '❌ 网络请求失败，请稍后再试';
+            }
+        }
+    </script>
+</body>
+</html>
